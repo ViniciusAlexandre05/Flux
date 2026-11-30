@@ -50,6 +50,13 @@ class ViewGestureState internal constructor(internal var haptic: HapticFeedback?
     var onLongPress: ((Offset) -> Boolean)? = null
     var onLongPressDrag: (Offset) -> Unit = {}
     var onLongPressRelease: (Offset) -> Unit = {}
+    /**
+     * Select tool: one finger dragged (no long press) calls [onBoxStart] with the touch-down point.
+     * Returning true takes over the gesture like [onLongPress] (moves and the release go to
+     * [onLongPressDrag] / [onLongPressRelease]); two fingers still pan, zoom and rotate.
+     */
+    var dragSelects: Boolean = false
+    var onBoxStart: ((Offset) -> Boolean)? = null
     /** S Pen hovering at a screen point, or null when it leaves / touches. */
     var onHover: (Offset?) -> Unit = {}
     /** Called once, the first time an S Pen touches or hovers this view. */
@@ -81,6 +88,8 @@ fun rememberViewGestureState(): ViewGestureState {
  * - S Pen: draws (or erases with the side button / eraser tool), never pans or zooms; a quick pen
  *   tap is a tap.
  * - Finger long-press: [ViewGestureState.onLongPress] may take over the gesture.
+ * - One-finger drag with [ViewGestureState.dragSelects] (Select tool): [ViewGestureState.onBoxStart]
+ *   may take over the gesture without the long press.
  * - Finger drag with [CanvasTool.PEN] (unless pen-only): draws; a second finger switches to navigation.
  * - Otherwise: pan + pinch-zoom and guarded two-finger rotation with snapping; a tap reports
  *   content coordinates.
@@ -140,33 +149,31 @@ fun Modifier.viewGestures(s: ViewGestureState): Modifier = this
             var moved = false
 
             // Long press (finger held still): hand the gesture to the caller, e.g. a radial menu.
-            if (!drawing && s.onLongPress != null) {
+            // Select tool: a one-finger drag hands it over at once, as a box selection.
+            val boxOnDrag = s.dragSelects && s.onBoxStart != null
+            if (!drawing && (s.onLongPress != null || boxOnDrag)) {
                 var still = 0f
+                var last = down.position
                 val outcome = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                     var r = 0
                     while (r == 0) {
                         val e = awaitPointerEvent()
                         val pressed = e.changes.count { it.pressed }
                         still += e.calculatePan().getDistance()
+                        e.changes.firstOrNull { it.id == down.id }?.let { last = it.position }
                         r = when {
                             pressed == 0 -> LP_RELEASED
-                            pressed >= 2 || still > slop -> LP_MOVED
+                            pressed >= 2 -> LP_MULTI
+                            still > slop -> LP_MOVED
                             else -> 0
                         }
                     }
                     r
                 }
-                when (outcome) {
-                    null -> if (s.longPress(down.position)) {
-                        while (true) {
-                            val e = awaitPointerEvent()
-                            val ch = e.changes.firstOrNull { it.id == down.id } ?: e.changes.first()
-                            ch.consume()
-                            if (!ch.pressed) { s.onLongPressRelease(ch.position); break }
-                            s.onLongPressDrag(ch.position)
-                        }
-                        return@awaitEachGesture
-                    }
+                val takenOver = when (outcome) {
+                    null -> s.longPress(down.position)
+                    LP_MOVED -> (boxOnDrag && s.onBoxStart?.invoke(down.position) == true)
+                        .also { if (it) s.onLongPressDrag(last) else moved = true }
                     LP_RELEASED -> {
                         s.transform?.let { t ->
                             val (bx, by) = t.toBoard(down.position.x.toDouble(), down.position.y.toDouble())
@@ -174,7 +181,18 @@ fun Modifier.viewGestures(s: ViewGestureState): Modifier = this
                         }
                         return@awaitEachGesture
                     }
-                    else -> moved = true
+                    else -> { moved = true; false }
+                }
+                if (takenOver) {
+                    // The caller took the gesture: moves and the release go to it.
+                    while (true) {
+                        val e = awaitPointerEvent()
+                        val ch = e.changes.firstOrNull { it.id == down.id } ?: e.changes.first()
+                        ch.consume()
+                        if (!ch.pressed) { s.onLongPressRelease(ch.position); break }
+                        s.onLongPressDrag(ch.position)
+                    }
+                    return@awaitEachGesture
                 }
             }
             var multi = false
@@ -268,6 +286,7 @@ private const val STYLUS_ERASE_PX = 12.0
 
 private const val LP_RELEASED = 1
 private const val LP_MOVED = 2
+private const val LP_MULTI = 3
 
 /**
  * S Pen side button. Compose hides it (`PointerEvent.motionEvent` is internal), so MainActivity

@@ -26,6 +26,8 @@ import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.filled.HighlightAlt
+import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,6 +71,8 @@ fun toolIcon(t: Tool): ImageVector = when (t) {
     Tool.PEN -> Icons.Filled.Brush
     Tool.ERASER -> AppIcons.Eraser
     Tool.PAINT -> Icons.Filled.FormatColorFill
+    Tool.SELECT -> Icons.Filled.HighlightAlt
+    Tool.MOVE -> Icons.Filled.PanTool
 }
 
 fun toolLabel(t: Tool): String = when (t) {
@@ -77,6 +81,8 @@ fun toolLabel(t: Tool): String = when (t) {
     Tool.PEN -> "Brush"
     Tool.ERASER -> "Eraser"
     Tool.PAINT -> "Paint status"
+    Tool.SELECT -> "Select"
+    Tool.MOVE -> "Move view"
 }
 
 /** Shown while a drawing tool is active and the menu is closed; tap ✕ to go back to inspecting. */

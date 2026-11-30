@@ -67,9 +67,15 @@ enum class Tool {
     COMPONENTS,
     /** Tap selects the net of a track, via, pad or copper pour. */
     NETS,
-    PEN, ERASER, PAINT;
+    PEN, ERASER, PAINT,
+    /** One finger dragged draws a selection box (no long press); a tap selects a part. */
+    SELECT,
+    /** One finger moves the view; taps leave the selection alone. */
+    MOVE;
 
-    val isInspect: Boolean get() = this == COMPONENTS || this == NETS
+    val isInspect: Boolean get() = this == COMPONENTS || this == NETS || this == SELECT || this == MOVE
+    /** Taps select parts (not nets). */
+    val selectsParts: Boolean get() = this == COMPONENTS || this == SELECT
 }
 
 /** Predefined component statuses for the paint tool. */
@@ -488,6 +494,7 @@ class BoardViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value
         val sch = s.schematicScene?.sheets?.getOrNull(sheet) ?: return
         val board = s.scene?.board
+        if (s.tool == Tool.MOVE) return
         val follow = appearance.value.followSelection
         when (if (s.tool.isInspect || s.tool == Tool.PAINT) s.tool else s.lastInspect) {
             Tool.NETS -> {
@@ -673,8 +680,8 @@ class BoardViewModel(app: Application) : AndroidViewModel(app) {
             // Switching inspect mode clears the other mode's selection.
             selected = if (t == Tool.NETS) null else s.selected,
             selectedSymbol = if (t == Tool.NETS) null else s.selectedSymbol,
-            selectedNet = if (t == Tool.COMPONENTS) null else s.selectedNet,
-            schNet = if (t == Tool.COMPONENTS) null else s.schNet,
+            selectedNet = if (t.selectsParts) null else s.selectedNet,
+            schNet = if (t.selectsParts) null else s.schNet,
         )
     }
 
@@ -728,7 +735,7 @@ class BoardViewModel(app: Application) : AndroidViewModel(app) {
         }
         when (effective) {
             // Tapping the already-selected part/net again deselects it.
-            Tool.COMPONENTS -> {
+            Tool.COMPONENTS, Tool.SELECT -> {
                 val c = scene.picker.pickComponent(x, y, toleranceUm, s.visibleSide, s.display::isVisible)
                 val next = if (c != null && c.refDes == s.selected?.refDes) null else c
                 _state.update { withSchematicFollow(it.copy(selected = next, selectedSymbol = null, selectedNet = null, schNet = null)) }
@@ -752,7 +759,7 @@ class BoardViewModel(app: Application) : AndroidViewModel(app) {
                     ?: return
                 deleteStroke(hit.id)
             }
-            Tool.PEN -> Unit
+            Tool.PEN, Tool.MOVE -> Unit
         }
     }
 

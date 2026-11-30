@@ -97,6 +97,9 @@ fun ToolPalette(
                 )
             }
 
+            PaletteButton(toolIcon(Tool.SELECT), "Select: drag a box with one finger, tap a part", tool == Tool.SELECT) { onTool(Tool.SELECT) }
+            PaletteButton(toolIcon(Tool.MOVE), "Move view: drag to move, taps select nothing", tool == Tool.MOVE) { onTool(Tool.MOVE) }
+            PaletteDivider(horizontal)
             PaletteButton(toolIcon(Tool.COMPONENTS), "Inspect parts", tool == Tool.COMPONENTS) { onTool(Tool.COMPONENTS) }
             PaletteButton(toolIcon(Tool.NETS), "Inspect tracks & planes", tool == Tool.NETS) { onTool(Tool.NETS) }
             PaletteDivider(horizontal)

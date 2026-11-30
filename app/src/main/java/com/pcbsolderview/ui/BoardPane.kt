@@ -162,7 +162,7 @@ fun BoardPane(
                 }
                 if (c == null) {
                     // Parts mode, empty spot: start a box selection.
-                    if (state.tool == Tool.COMPONENTS && t != null) { marquee = Marquee(p, p); true } else false
+                    if (state.tool.selectsParts && t != null) { marquee = Marquee(p, p); true } else false
                 } else {
                     val current = state.marks[c.refDes]?.let { m -> RADIAL_ITEMS.indexOfFirst { it.status?.argb == m.argb }.takeIf { it >= 0 } }
                     val (w, h) = view.viewport
@@ -170,6 +170,9 @@ fun BoardPane(
                     true
                 }
             },
+            // Select tool: one finger dragged draws the box straight away, also over parts.
+            dragSelects = state.tool == Tool.SELECT,
+            onBoxStart = { p -> if (view.transform != null) { marquee = Marquee(p, p); true } else false },
             onLongPressDrag = { p ->
                 if (radial != null) radial = radial?.let { it.copy(hovered = RadialGeometry.itemAt(it.center, p, innerPx)) }
                 else marquee = marquee?.copy(end = p)

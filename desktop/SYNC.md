@@ -87,12 +87,6 @@ the Android package names kept, so `git diff --no-index` between the two copies 
      change that Android could also have (date, what it does, where it lives); remove it when it
      is ported to Android or the user decides Android should not have it. -->
 
-- 2026-11-30 Select and Move tools (V / H): `Tool.SELECT` (a plain left drag draws the box
-  selection, `ViewGestureState.dragSelects`; clicks select parts) and `Tool.MOVE` (drag pans,
-  clicks select nothing: `onBoardTap` / `onSchematicTap` ignore them). Palette buttons
-  (`ui/ToolPalette.kt`), Tools menu and keys (`Main.kt`), cursors (`toolCursor`, `ui/Panels.kt`).
-  On Android a Select tool would let a finger draw the box without the long press.
-
 ## PC only by the user's decision (2026-11-17: "those changes can be only for the pc version")
 
 - 2026-11-16 Hover highlight: the part under the mouse is outlined, with its name and value
@@ -124,3 +118,8 @@ the Android package names kept, so `git diff --no-index` between the two copies 
 
 - 2026-11-16 Mirror button (on Android made independent of Flip, with a "MIRRORED" label; the PC
   took that version back in the sync to 4a042b5).
+- 2026-11-30 Select and Move tools (PC: V / H): ported 2026-11-30. On Android Select makes a
+  one-finger drag draw the box without the long press (`ViewGestureState.dragSelects` /
+  `onBoxStart` in the touch path, `LP_MOVED` vs `LP_MULTI`); Move ignores taps on both views.
+  Palette buttons as on the PC, no keys or cursors. When syncing the PC, the touch-path change in
+  `render/ViewGestures.kt` is new; the PC's `onBoxStart` / `dragSelects` already exist (mouse path).

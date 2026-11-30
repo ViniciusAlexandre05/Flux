@@ -81,6 +81,9 @@ fun BoardCanvas(
     onLongPress: ((Offset) -> Boolean)? = null,
     onLongPressDrag: (Offset) -> Unit = {},
     onLongPressRelease: (Offset) -> Unit = {},
+    /** Select tool: a one-finger drag calls [onBoxStart] (touch-down point) without the long press. */
+    dragSelects: Boolean = false,
+    onBoxStart: ((Offset) -> Boolean)? = null,
     /** First time an S Pen touches or hovers. */
     onStylusSeen: () -> Unit = {},
     /** S Pen erasing at a board point with a tolerance (µm). */
@@ -149,6 +152,8 @@ fun BoardCanvas(
     gestures.onLongPress = onLongPress
     gestures.onLongPressDrag = onLongPressDrag
     gestures.onLongPressRelease = onLongPressRelease
+    gestures.dragSelects = dragSelects
+    gestures.onBoxStart = onBoxStart
     gestures.onHover = onHover
     gestures.onStylusSeen = onStylusSeen
     val livePoints = gestures.livePoints

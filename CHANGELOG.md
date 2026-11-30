@@ -7,6 +7,10 @@ All notable changes to Flux. Dates are in YYYY-MM-DD.
 - **Identical parts by layer** (Android): a **+** button next to the identical parts button in a
   part's panel shows how many of them are on the top and on the bottom, how many on each layer
   already have a status, and their designators.
+- **Select and Move tools** (Android, as on the PC): two new toolbox buttons. **Select**: drag one
+  finger to draw a selection box straight away (no long press, also starting on a part); a tap
+  selects a part. **Move view**: one finger moves the board and taps select nothing, so the
+  selection stays put. Two fingers still move, zoom and rotate with every tool.
 
 ## 0.1.4-test4 — 2026-11-30
 
