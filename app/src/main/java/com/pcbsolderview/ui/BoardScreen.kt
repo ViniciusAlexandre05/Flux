@@ -266,6 +266,8 @@ private fun BoardContent(scene: BoardScene, state: UiState, vm: BoardViewModel) 
                             identicalTodo = identical.count { state.marks[it.refDes] == null },
                             identicalHighlighted = identical.size > 1 && state.highlightKey == vm.identicalKey(identical),
                             onHighlightIdentical = { all -> vm.toggleIdentical(sel, all) },
+                            identicalParts = identical,
+                            hasStatus = { state.marks[it] != null },
                             shows = appearance::shows,
                             warning = state.schematic?.duplicateWarning(sel.refDes),
                         )

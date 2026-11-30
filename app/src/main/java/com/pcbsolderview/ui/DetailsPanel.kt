@@ -25,7 +25,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,6 +86,10 @@ fun DetailsPanel(
     identicalHighlighted: Boolean = false,
     /** Tap: false (parts without a status). Press and hold: true (all of them). */
     onHighlightIdentical: (all: Boolean) -> Unit = {},
+    /** The identical parts themselves (including this one), for the "+" breakdown by layer. */
+    identicalParts: List<Component> = emptyList(),
+    /** True when the part with this designator has a status. */
+    hasStatus: (String) -> Boolean = { false },
     /** Which rows to show (Settings › Part details). */
     shows: (DetailField) -> Boolean = { true },
     /** Design problem to point out (duplicate designator in the schematic), null when none. */
@@ -117,7 +127,25 @@ fun DetailsPanel(
         Spacer(Modifier.height(10.dp))
         warning?.let { PanelWarning(it); Spacer(Modifier.height(6.dp)) }
         if (shows(DetailField.IDENTICAL)) {
-        IdenticalButton(identicalCount, identicalTodo, identicalHighlighted, onHighlightIdentical)
+        var more by rememberSaveable { mutableStateOf(false) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { IdenticalButton(identicalCount, identicalTodo, identicalHighlighted, onHighlightIdentical) }
+            if (identicalCount > 1) {
+                Spacer(Modifier.width(6.dp))
+                IconButton(
+                    onClick = { more = !more },
+                    modifier = Modifier.size(56.dp)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(28.dp))
+                        .testTag("identical.more"),
+                ) {
+                    Icon(
+                        if (more) Icons.Filled.Remove else Icons.Filled.Add,
+                        contentDescription = if (more) "Hide identical parts info" else "More about the identical parts",
+                    )
+                }
+            }
+        }
+        if (more && identicalCount > 1) IdenticalInfo(identicalBySide(identicalParts, hasStatus))
         Spacer(Modifier.height(12.dp))
         }
         if (shows(DetailField.STATUS)) {
@@ -219,6 +247,51 @@ private fun IdenticalButton(total: Int, todo: Int, highlighted: Boolean, onHighl
         Column {
             Text(title, color = fg, style = MaterialTheme.typography.labelLarge)
             if (subtitle != null) Text(subtitle, color = fg.copy(alpha = 0.75f), style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+/** Identical parts on one layer: how many, how many still without a status, and their designators. */
+data class SideCount(val side: Side, val total: Int, val todo: Int, val refs: List<String>)
+
+/** Identical parts split by layer (top first). Both layers are always listed, empty ones with 0. */
+fun identicalBySide(parts: List<Component>, hasStatus: (String) -> Boolean): List<SideCount> =
+    listOf(Side.TOP, Side.BOTTOM).map { side ->
+        val p = parts.filter { it.side == side }
+        SideCount(side, p.size, p.count { !hasStatus(it.refDes) }, p.map { it.refDes }.sortedWith(NaturalOrder))
+    }
+
+/** The "+" breakdown under the identical parts button: per layer, count, status progress and designators. */
+@Composable
+private fun IdenticalInfo(sides: List<SideCount>) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 8.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .testTag("identical.info"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        sides.forEach { s ->
+            Column(Modifier.testTag("identical.info.${s.side.name}")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (s.side == Side.TOP) "Top" else "Bottom",
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.width(72.dp),
+                    )
+                    Text("${s.total}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.width(40.dp))
+                    if (s.total > 0) Text(
+                        if (s.todo == 0) "all have a status" else "${s.total - s.todo} with status · ${s.todo} without",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (s.refs.isNotEmpty()) Text(
+                    s.refs.joinToString(", "),
+                    style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 72.dp, top = 2.dp),
+                )
+            }
         }
     }
 }

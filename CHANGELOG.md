@@ -2,6 +2,12 @@
 
 All notable changes to Flux. Dates are in YYYY-MM-DD.
 
+## Unreleased
+
+- **Identical parts by layer** (Android): a **+** button next to the identical parts button in a
+  part's panel shows how many of them are on the top and on the bottom, how many on each layer
+  already have a status, and their designators.
+
 ## 0.1.4-test4 — 2026-11-30
 
 - **Clear a board from the start screen** (Android and PC): the ⋮ menu of a recent board has
