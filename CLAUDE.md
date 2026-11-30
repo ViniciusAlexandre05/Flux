@@ -137,12 +137,12 @@ version), v0.1.1 (2026-11-18: duplicate designators, soldering checklist, .PcbDo
 text, side-only highlights; PC Ctrl selection), v0.1.2 (2026-11-23: Board/Schematic on/off
 buttons, schematic appearance settings), **v0.1.3** (latest, versionCode 7, desktop 0.1.3,
 2026-11-26: Android in-app updates; the PC build only changed its version number) and the test
-pre-release **v0.1.4-test1** (versionCode 8; same app, it only exists to try the in-app update).
+pre-releases **v0.1.4-test1** (versionCode 8; same app, it only exists to try the in-app update), v0.1.4-test2/test3 (PC only, first PC builds with the updater) and **v0.1.4-test4** (2026-11-30, both, versionCode 9: clear a board from the start screen; PC Select/Move tools).
 Each GitHub release carries the APK, the MSI, a portable zip and `flux-release.json`. The user's
 tablet test of 0.1.2 passed (2026-11-24). Next: the user installs 0.1.3 by hand and updates to
 0.1.4-test1 from Settings › Updates. U3 (PC updater, `desktop/.../update/`) is implemented
 (2026-11-26, unreleased; the released PC builds have no updater yet). The next real version is
-0.1.4 (versionCode 9).
+0.1.4 (versionCode 10).
 
 Schematic facts learned from the RP2040 sample (`samples/real/RPI_Module/`):
 - Record keys are mixed case (`|RECORD=34|…|Text=C1`): `AltiumRecord` upper-cases keys.

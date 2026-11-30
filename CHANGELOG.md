@@ -2,7 +2,7 @@
 
 All notable changes to Flux. Dates are in YYYY-MM-DD.
 
-## Unreleased
+## 0.1.4-test4 — 2026-11-30
 
 - **Clear a board from the start screen** (Android and PC): the ⋮ menu of a recent board has
   **Clear annotations and statuses…**, which deletes its statuses (with their notes) and drawings

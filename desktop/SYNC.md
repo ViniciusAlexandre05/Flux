@@ -1,5 +1,5 @@
 Synced with Android: c17b484 (clear a recent board's annotations, 2026-11-30)
-Desktop version: 0.1.4-test3
+Desktop version: 0.1.4-test4
 
 # Desktop ↔ Android sync record
 
