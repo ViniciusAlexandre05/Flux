@@ -82,13 +82,16 @@ fun StartScreen(
     openRecent: (RecentBoardEntity) -> Unit,
     removeRecent: (RecentBoardEntity) -> Unit,
     renameRecent: (RecentBoardEntity, String) -> Unit = { _, _ -> },
+    clearRecent: (RecentBoardEntity) -> Unit = {},
     appearance: Appearance = Appearance(),
     onAppearance: (Appearance) -> Unit = {},
 ) {
     var showSettings by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<RecentBoardEntity?>(null) }
+    var clearing by remember { mutableStateOf<RecentItem?>(null) }
     if (showSettings) SettingsDialog(appearance, onAppearance, onDismiss = { showSettings = false })
     renaming?.let { r -> RenameDialog(r, onSave = { renameRecent(r, it); renaming = null }, onDismiss = { renaming = null }) }
+    clearing?.let { item -> ClearAnnotationsDialog(item, onClear = { clearRecent(item.board); clearing = null }, onDismiss = { clearing = null }) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -116,7 +119,7 @@ fun StartScreen(
         ) {
             item(key = "open") { OpenCard(openFiles) }
             items(recents, key = { it.board.boardKey }) { item ->
-                RecentCard(item, onOpen = { openRecent(item.board) }, onRename = { renaming = item.board }, onRemove = { removeRecent(item.board) })
+                RecentCard(item, onOpen = { openRecent(item.board) }, onRename = { renaming = item.board }, onRemove = { removeRecent(item.board) }, onClear = { clearing = item })
             }
             if (recents.isEmpty()) {
                 item(key = "demo.simple") { DemoCard("Simple board", "Pick & Place + BOM · 10 parts") { openDemo("simple") } }
@@ -211,7 +214,7 @@ private fun DemoCard(title: String, subtitle: String, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun RecentCard(item: RecentItem, onOpen: () -> Unit, onRename: () -> Unit, onRemove: () -> Unit) {
+private fun RecentCard(item: RecentItem, onOpen: () -> Unit, onRename: () -> Unit, onRemove: () -> Unit, onClear: () -> Unit) {
     val b = item.board
     var thumb by remember(item.thumbnail) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(item.thumbnail) {
@@ -236,6 +239,7 @@ private fun RecentCard(item: RecentItem, onOpen: () -> Unit, onRename: () -> Uni
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More for ${b.displayName}") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; onRename() })
+                            DropdownMenuItem(text = { Text("Clear annotations and statuses…") }, onClick = { menu = false; onClear() })
                             DropdownMenuItem(text = { Text("Remove from list") }, onClick = { menu = false; onRemove() })
                         }
                     }
@@ -265,6 +269,29 @@ private fun RecentCard(item: RecentItem, onOpen: () -> Unit, onRename: () -> Uni
             }
         }
     }
+}
+
+/** Confirms deleting a board's statuses, notes and drawings from the start screen (no undo: the board is not open). */
+@Composable
+private fun ClearAnnotationsDialog(item: RecentItem, onClear: () -> Unit, onDismiss: () -> Unit) {
+    val statuses = item.ok + item.problems + item.check + item.info
+    val what = listOfNotNull(
+        statuses.takeIf { it > 0 }?.let { "$it status" + if (it == 1) "" else "es" },
+        item.drawings.takeIf { it > 0 }?.let { "$it drawing" + if (it == 1) "" else "s" },
+    ).joinToString(" and ").ifEmpty { "any notes" }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Clear ${item.board.displayName}?") },
+        text = {
+            Text(
+                "Deletes $what on this board, with their notes. The board stays in the list. This can't be undone.",
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onClear, modifier = Modifier.testTag("clear.confirm")) { Text("Clear", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable

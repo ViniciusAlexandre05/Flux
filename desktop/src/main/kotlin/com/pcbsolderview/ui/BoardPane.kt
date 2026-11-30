@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -169,10 +170,12 @@ fun BoardPane(
             },
             onStylusSeen = vm::onStylusSeen,
             onDoubleTap = { view.fit() },
-            // Ctrl+drag: box selection (also on parts); Ctrl+click: add or remove one part.
-            onBoxStart = if (state.tool == Tool.COMPONENTS) { p -> if (view.transform != null) { marquee = Marquee(p, p); true } else false } else null,
-            onCtrlTap = if (state.tool == Tool.COMPONENTS) { x, y, tol -> vm.componentAt(x, y, tol)?.let(vm::toggleInSelection) } else null,
-            hovered = hovered.takeIf { state.tool.isInspect && radial == null && marquee == null },
+            // Ctrl+drag (or any left drag with the Select tool): box selection, also over parts;
+            // Ctrl+click: add or remove one part.
+            dragSelects = state.tool == Tool.SELECT,
+            onBoxStart = if (state.tool.selectsParts) { p -> if (view.transform != null) { marquee = Marquee(p, p); true } else false } else null,
+            onCtrlTap = if (state.tool.selectsParts) { x, y, tol -> vm.componentAt(x, y, tol)?.let(vm::toggleInSelection) } else null,
+            hovered = hovered.takeIf { state.tool.isInspect && state.tool != Tool.MOVE && radial == null && marquee == null },
             onErase = vm::eraseAt,
             onHover = { hover = it },
             penArgb = state.penArgb,
@@ -187,7 +190,7 @@ fun BoardPane(
                 }
                 if (c == null) {
                     // Parts mode, empty spot: start a box selection.
-                    if (state.tool == Tool.COMPONENTS && t != null) { marquee = Marquee(p, p); true } else false
+                    if (state.tool.selectsParts && t != null) { marquee = Marquee(p, p); true } else false
                 } else {
                     val current = state.marks[c.refDes]?.let { m -> RADIAL_ITEMS.indexOfFirst { it.status?.argb == m.argb }.takeIf { it >= 0 } }
                     val (w, h) = view.viewport
@@ -208,7 +211,7 @@ fun BoardPane(
                 marquee?.let { m -> val done = m.copy(end = p, done = true); marquee = if (done.isTiny) null else done }
             },
             colors = LocalBoardColors.current,
-            modifier = Modifier.fillMaxSize().testTag("board"),
+            modifier = Modifier.fillMaxSize().pointerHoverIcon(toolCursor(state.tool)).testTag("board"),
         )
         radial?.let { r -> RadialStatusMenu(r, onPick = { applyRadial(r, it) }, onDismiss = { radial = null }) }
         marquee?.let { m ->

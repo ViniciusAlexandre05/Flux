@@ -60,6 +60,9 @@ import com.pcbsolderview.render.BoardScene
 import com.pcbsolderview.render.DisplayOptions
 import com.pcbsolderview.render.ViewMode
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.material.icons.filled.HighlightAlt
+import androidx.compose.material.icons.filled.PanTool
 
 // ---------------------------------------------------------------------------- toolbox
 
@@ -69,6 +72,8 @@ fun toolIcon(t: Tool): ImageVector = when (t) {
     Tool.PEN -> Icons.Filled.Brush
     Tool.ERASER -> AppIcons.Eraser
     Tool.PAINT -> Icons.Filled.FormatColorFill
+    Tool.SELECT -> Icons.Filled.HighlightAlt
+    Tool.MOVE -> Icons.Filled.PanTool
 }
 
 fun toolLabel(t: Tool): String = when (t) {
@@ -77,6 +82,15 @@ fun toolLabel(t: Tool): String = when (t) {
     Tool.PEN -> "Brush"
     Tool.ERASER -> "Eraser"
     Tool.PAINT -> "Paint status"
+    Tool.SELECT -> "Select (V)"
+    Tool.MOVE -> "Move view (H)"
+}
+
+/** Mouse pointer over the board and schematic: a hand for Move, a cross for Select. */
+fun toolCursor(t: Tool): PointerIcon = when (t) {
+    Tool.MOVE -> PointerIcon.Hand
+    Tool.SELECT -> PointerIcon.Crosshair
+    else -> PointerIcon.Default
 }
 
 /** Shown while a drawing tool is active and the menu is closed; tap ✕ to go back to inspecting. */

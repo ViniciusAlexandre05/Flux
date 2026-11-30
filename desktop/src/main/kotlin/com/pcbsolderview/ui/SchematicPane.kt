@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -189,7 +190,7 @@ fun SchematicPane(
                         if (i != null) { vm.setMark(r.refDes, RADIAL_ITEMS[i].status?.argb); radial = null } else radial = r.copy(hovered = null)
                     }
                 },
-                modifier = Modifier.fillMaxSize().testTag("schematic"),
+                modifier = Modifier.fillMaxSize().pointerHoverIcon(toolCursor(state.tool)).testTag("schematic"),
             )
             radial?.let { r ->
                 RadialStatusMenu(r, onPick = { vm.setMark(r.refDes, RADIAL_ITEMS[it].status?.argb); radial = null }, onDismiss = { radial = null })

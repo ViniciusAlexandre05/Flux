@@ -89,6 +89,8 @@ fun BoardCanvas(
     onDoubleTap: (() -> Unit)? = null,
     onBoxStart: ((Offset) -> Boolean)? = null,
     onCtrlTap: ((x: Double, y: Double, tolerance: Double) -> Unit)? = null,
+    /** Desktop Select tool: a plain left drag (no Ctrl) starts [onBoxStart]. */
+    dragSelects: Boolean = false,
     /** S Pen erasing at a board point with a tolerance (µm). */
     onErase: (x: Double, y: Double, toleranceUm: Double) -> Unit = { _, _, _ -> },
     /** S Pen hovering at a screen point, or null when it leaves / touches. */
@@ -164,6 +166,7 @@ fun BoardCanvas(
     gestures.onDoubleTap = onDoubleTap
     gestures.onBoxStart = onBoxStart
     gestures.onCtrlTap = onCtrlTap
+    gestures.dragSelects = dragSelects
     val livePoints = gestures.livePoints
 
     Canvas(

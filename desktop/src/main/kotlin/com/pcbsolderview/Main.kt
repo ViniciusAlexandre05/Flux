@@ -151,6 +151,9 @@ private fun handleKey(e: KeyEvent, vm: BoardViewModel): Boolean {
     if (vm.state.value.scene == null) return false
     return when (native.keyChar) {
         'f', 'F' -> DesktopCommands.fit?.invoke() != null
+        // Tools (PC only): V = Select (drag a box), H = Move (drag moves the view).
+        'v', 'V' -> { vm.setTool(Tool.SELECT); true }
+        'h', 'H' -> { vm.setTool(Tool.MOVE); true }
         // Same on/off switches as the Board and Schematic buttons.
         '1' -> { if (vm.state.value.hasSchematicView) vm.toggleBoardView(); true }
         '2' -> { if (vm.state.value.hasSchematicView) vm.toggleSchematicView(); true }
@@ -202,6 +205,12 @@ private fun FrameWindowScope.FluxMenuBar(vm: BoardViewModel, state: UiState, ope
             CheckboxItem("Layers & view", checked = state.showLayersPanel, enabled = hasBoard, onCheckedChange = { vm.toggleLayersPanel() })
             // On the start screen the gear button opens settings; this panel exists only with a board open.
             CheckboxItem("Settings", checked = state.showSettingsPanel, enabled = hasBoard, onCheckedChange = { vm.toggleSettingsPanel() })
+        }
+        Menu("Tools", mnemonic = 'T') {
+            RadioButtonItem("Select   V", selected = state.tool == Tool.SELECT, enabled = hasBoard, onClick = { vm.setTool(Tool.SELECT) })
+            RadioButtonItem("Move view   H", selected = state.tool == Tool.MOVE, enabled = hasBoard, onClick = { vm.setTool(Tool.MOVE) })
+            RadioButtonItem("Inspect parts", selected = state.tool == Tool.COMPONENTS, enabled = hasBoard, onClick = { vm.setTool(Tool.COMPONENTS) })
+            RadioButtonItem("Inspect tracks & planes", selected = state.tool == Tool.NETS, enabled = hasBoard, onClick = { vm.setTool(Tool.NETS) })
         }
         Menu("Help", mnemonic = 'H') {
             Item("Mouse and keys", onClick = { FileDialogs.showHelp(window) })

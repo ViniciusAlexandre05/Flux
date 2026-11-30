@@ -1,4 +1,4 @@
-Synced with Android: 4b6b4cd (in-app updates, 2026-11-26)
+Synced with Android: c17b484 (clear a recent board's annotations, 2026-11-30)
 Desktop version: 0.1.4-test3
 
 # Desktop ↔ Android sync record
@@ -86,6 +86,12 @@ the Android package names kept, so `git diff --no-index` between the two copies 
 <!-- `dev android` and `dev status` (Android mode) print this list. Add an item for every PC
      change that Android could also have (date, what it does, where it lives); remove it when it
      is ported to Android or the user decides Android should not have it. -->
+
+- 2026-11-30 Select and Move tools (V / H): `Tool.SELECT` (a plain left drag draws the box
+  selection, `ViewGestureState.dragSelects`; clicks select parts) and `Tool.MOVE` (drag pans,
+  clicks select nothing: `onBoardTap` / `onSchematicTap` ignore them). Palette buttons
+  (`ui/ToolPalette.kt`), Tools menu and keys (`Main.kt`), cursors (`toolCursor`, `ui/Panels.kt`).
+  On Android a Select tool would let a finger draw the box without the long press.
 
 ## PC only by the user's decision (2026-11-17: "those changes can be only for the pc version")
 

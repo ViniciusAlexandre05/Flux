@@ -69,9 +69,15 @@ enum class Tool {
     COMPONENTS,
     /** Tap selects the net of a track, via, pad or copper pour. */
     NETS,
-    PEN, ERASER, PAINT;
+    PEN, ERASER, PAINT,
+    /** Desktop only: left drag draws a selection box, a click selects a part (V). */
+    SELECT,
+    /** Desktop only: left drag moves the view; clicks leave the selection alone (H). */
+    MOVE;
 
-    val isInspect: Boolean get() = this == COMPONENTS || this == NETS
+    val isInspect: Boolean get() = this == COMPONENTS || this == NETS || this == SELECT || this == MOVE
+    /** Clicks select parts (not nets). */
+    val selectsParts: Boolean get() = this == COMPONENTS || this == SELECT
 }
 
 /** Predefined component statuses for the paint tool. */
@@ -319,6 +325,11 @@ class BoardViewModel(
         viewModelScope.launch { recentDao.rename(r.boardKey, name.trim().takeIf { it.isNotEmpty() }) }
     }
 
+    /** Start screen › ⋮ › Clear: deletes a board's statuses (with notes) and drawings without opening it. */
+    fun clearRecentAnnotations(r: RecentBoardEntity) {
+        viewModelScope.launch { dao.clearMarks(r.boardKey); dao.clearStrokes(r.boardKey) }
+    }
+
     /** Removes a board from the list and deletes its saved copy. Annotations stay in the database. */
     fun removeRecent(r: RecentBoardEntity) {
         viewModelScope.launch {
@@ -499,6 +510,7 @@ class BoardViewModel(
         val s = _state.value
         val sch = s.schematicScene?.sheets?.getOrNull(sheet) ?: return
         val board = s.scene?.board
+        if (s.tool == Tool.MOVE) return
         val follow = appearance.value.followSelection
         when (if (s.tool.isInspect || s.tool == Tool.PAINT) s.tool else s.lastInspect) {
             Tool.NETS -> {
@@ -698,8 +710,8 @@ class BoardViewModel(
             // Switching inspect mode clears the other mode's selection.
             selected = if (t == Tool.NETS) null else s.selected,
             selectedSymbol = if (t == Tool.NETS) null else s.selectedSymbol,
-            selectedNet = if (t == Tool.COMPONENTS) null else s.selectedNet,
-            schNet = if (t == Tool.COMPONENTS) null else s.schNet,
+            selectedNet = if (t.selectsParts) null else s.selectedNet,
+            schNet = if (t.selectsParts) null else s.schNet,
         )
     }
 
@@ -753,7 +765,7 @@ class BoardViewModel(
         }
         when (effective) {
             // Tapping the already-selected part/net again deselects it.
-            Tool.COMPONENTS -> {
+            Tool.COMPONENTS, Tool.SELECT -> {
                 val c = scene.picker.pickComponent(x, y, toleranceUm, s.visibleSide, s.display::isVisible)
                 val next = if (c != null && c.refDes == s.selected?.refDes) null else c
                 _state.update { withSchematicFollow(it.copy(selected = next, selectedSymbol = null, selectedNet = null, schNet = null)) }
@@ -777,7 +789,7 @@ class BoardViewModel(
                     ?: return
                 deleteStroke(hit.id)
             }
-            Tool.PEN -> Unit
+            Tool.PEN, Tool.MOVE -> Unit
         }
     }
 

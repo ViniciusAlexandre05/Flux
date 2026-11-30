@@ -57,7 +57,13 @@ object FileDialogs {
               Double click              fit to window
               Right click on a part     status ring (OK / Problem / Check / Info)
               Right drag on empty board box selection
+              Ctrl + left drag          box selection (any tool that selects parts)
+              Ctrl + click              add or remove a part from the selection
               Right click "Highlight…"   (part panel) highlight all identical parts
+
+            Tools
+              V                         Select: left drag draws a selection box, click selects a part
+              H                         Move: left drag moves the view, clicks select nothing
 
             Keys
               Ctrl+O / Ctrl+Shift+O     open files / open a folder
@@ -65,7 +71,7 @@ object FileDialogs {
               Ctrl+Z                    undo
               Esc                       close panel, clear selection, leave drawing, then leave the board
               F                         fit
-              1 / 2 / 3                 board / board + schematic / schematic
+              1 / 2                     show or hide the board / the schematic
             Files can also be dropped on the window.
             """.trimIndent(),
             "Mouse and keys",
