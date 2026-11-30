@@ -2,6 +2,16 @@
 
 All notable changes to Flux. Dates are in YYYY-MM-DD.
 
+## Unreleased
+
+- **Clear a board from the start screen** (Android and PC): the ⋮ menu of a recent board has
+  **Clear annotations and statuses…**, which deletes its statuses (with their notes) and drawings
+  without opening it, after a confirmation. The board stays in the list.
+- **Select and Move tools** (PC): **Select** (V) draws a selection box with a plain left drag (no
+  Ctrl needed) and selects a part with a click; **Move** (H) moves the view with a left drag and
+  leaves the selection alone. Both are at the top of the toolbox and in the new **Tools** menu; the
+  mouse pointer shows a cross or a hand. Help › Mouse and keys lists them.
+
 ## 0.1.4-test3 — 2026-11-26 (PC only)
 
 - Test version for the PC: the same as 0.1.4-test2. It exists only to try the in-app update: in

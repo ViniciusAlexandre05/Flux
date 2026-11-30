@@ -303,6 +303,11 @@ class BoardViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { recentDao.rename(r.boardKey, name.trim().takeIf { it.isNotEmpty() }) }
     }
 
+    /** Start screen › ⋮ › Clear: deletes a board's statuses (with notes) and drawings without opening it. */
+    fun clearRecentAnnotations(r: RecentBoardEntity) {
+        viewModelScope.launch { dao.clearMarks(r.boardKey); dao.clearStrokes(r.boardKey) }
+    }
+
     /** Removes a board from the list and deletes its saved copy. Annotations stay in the database. */
     fun removeRecent(r: RecentBoardEntity) {
         viewModelScope.launch {

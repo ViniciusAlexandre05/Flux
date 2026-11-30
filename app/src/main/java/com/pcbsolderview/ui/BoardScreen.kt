@@ -100,6 +100,7 @@ fun BoardScreen(state: UiState, vm: BoardViewModel, openFiles: () -> Unit) {
                 StartScreen(
                     state.recents, openFiles, vm::openDemo, vm::openRecent, vm::removeRecent,
                     renameRecent = vm::renameRecent,
+                    clearRecent = vm::clearRecentAnnotations,
                     appearance = appearance, onAppearance = vm::setAppearance,
                 )
             }
